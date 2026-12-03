@@ -36,7 +36,5 @@ export function getNeonClient(): NeonClient {
       options: { global: { fetch: authFetch } },
     } as unknown as ConstructorParameters<typeof NeonPostgrestClient>[0]);
   }
-t>[0]);
-  }
   return instance;
 }
