@@ -43,3 +43,4 @@ use the editor.
 - Sponsorship certificate wording lives in one shared module used by both the server PDF and the live preview, so the preview never drifts from the delivered certificate.
 - Never set maxSize on the rolldown codeSplitting groups in vite.config.ts: size-based splitting produced circular chunks (lucide/better-auth) that blank the whole site at start-up.
 - Browser Data API client uses @neondatabase/postgrest-js directly, not the full neon-js SDK, so no auth library is shipped to the browser.
+- Welcome mails are claimed fail-closed in welcome-mail.server (one row per email); never gate one-time mails on the fail-open rate limiter, or outages/redeploys resend them.
