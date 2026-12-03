@@ -42,10 +42,12 @@ import {
   Fingerprint,
   Lock,
   ShieldCheck,
+  UserRound,
+  ArrowRight,
 } from "lucide-react";
 
 export const searchSchema = z.object({
-  tab: z.enum(["badges", "hoefjes", "bestellingen", "instellingen"]).optional(),
+  tab: z.enum(["badges", "hoefjes", "bestellingen", "profiel", "instellingen"]).optional(),
 });
 
 type Copy = (typeof COPY)["nl"];
@@ -481,6 +483,8 @@ export function AccountPage() {
           </div>
         </header>
 
+        <CompleteProfileBanner userId={user.id} lang={lang} />
+
         <Tabs
           value={tab}
           onValueChange={(v) =>
@@ -492,7 +496,7 @@ export function AccountPage() {
           }
           className="mt-8"
         >
-          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl bg-card p-1">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4 rounded-2xl bg-card p-1">
             <TabsTrigger value="hoefjes" className="min-h-[44px] rounded-xl text-xs sm:text-sm">
               <Ticket className="mr-1.5 h-4 w-4 shrink-0" /> {c.tabHoefjes}
             </TabsTrigger>
@@ -501,6 +505,9 @@ export function AccountPage() {
               className="min-h-[44px] rounded-xl text-xs sm:text-sm"
             >
               <ShoppingBag className="mr-1.5 h-4 w-4 shrink-0" /> {c.tabOrders}
+            </TabsTrigger>
+            <TabsTrigger value="profiel" className="min-h-[44px] rounded-xl text-xs sm:text-sm">
+              <UserRound className="mr-1.5 h-4 w-4 shrink-0" /> {PROFILE_TAB[lang]}
             </TabsTrigger>
             <TabsTrigger
               value="instellingen"
@@ -520,6 +527,9 @@ export function AccountPage() {
           </TabsContent>
           <TabsContent value="bestellingen" className="mt-6">
             <OrdersTab c={c} lang={lang} />
+          </TabsContent>
+          <TabsContent value="profiel" className="mt-6">
+            <PublicProfileCard />
           </TabsContent>
           <TabsContent value="instellingen" className="mt-6">
             <SettingsTab
@@ -558,40 +568,8 @@ function HoefjesTab({
   lang: Lang;
 }) {
   const doel = 12;
-  const pct = Math.min(100, Math.round((hoefjes / doel) * 100));
   return (
     <div className="space-y-6">
-      <Card>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-          <div className="min-w-0">
-            <p className="text-xs uppercase tracking-[0.25em] text-primary">{c.loyaltyCard}</p>
-            <h2 className="mt-2 truncate font-serif text-3xl italic text-[color:var(--ink-forest)]">
-              {name ?? c.welcome}
-            </h2>
-            <div className="mt-4 flex items-baseline gap-2">
-              <span className="font-mono text-4xl text-[color:var(--color-terracotta)]">
-                {hoefjes}
-              </span>
-              <span className="text-sm text-muted-foreground">{c.savedHoefjes}</span>
-            </div>
-            <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[color:var(--surface-page)]">
-              <div
-                className="h-full rounded-full bg-[color:var(--color-terracotta)] transition-all"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {c.moreToGo(Math.max(0, doel - hoefjes))}
-            </p>
-          </div>
-          <div className="flex flex-col items-center gap-2 justify-self-center rounded-2xl border border-border bg-[color:var(--surface-page)] p-4">
-            <QRCodeSVG value={`fermemaximilien:customer:${userId}`} size={116} />
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {c.scanAtCheckout}
-            </span>
-          </div>
-        </div>
-      </Card>
       <GoogleWalletButton
         memberId={userId}
         memberName={name ?? "Lid"}
@@ -1075,7 +1053,6 @@ function SettingsTab({
 
       <CommsPrefsCard userId={userId} profile={profile} c={c} />
 
-      <PublicProfileCard />
       <SecurityCard c={c} />
       <PasswordCard email={email} c={c} />
     </div>
@@ -1359,5 +1336,68 @@ function PasswordCard({ email, c }: { email: string | null; c: Copy }) {
         </Button>
       </form>
     </Card>
+  );
+}
+
+const PROFILE_TAB: Record<Lang, string> = { nl: "Profiel", fr: "Profil", en: "Profile" };
+
+const COMPLETE_COPY: Record<Lang, { title: string; body: string; cta: string }> = {
+  nl: {
+    title: "Vervolledig je gegevens",
+    body: "Je meldde je aan via een externe dienst. Vul je telefoonnummer en adres aan, zodat afhalingen, leveringen en bevestigingen vlot verlopen.",
+    cta: "Gegevens aanvullen",
+  },
+  fr: {
+    title: "Complétez vos coordonnées",
+    body: "Vous vous êtes inscrit via un service externe. Ajoutez votre téléphone et votre adresse pour faciliter retraits, livraisons et confirmations.",
+    cta: "Compléter",
+  },
+  en: {
+    title: "Complete your details",
+    body: "You signed up with an external service. Add your phone number and address so pickups, deliveries and confirmations run smoothly.",
+    cta: "Add details",
+  },
+};
+
+/** Vraagt ontbrekende gegevens op na aanmelden met bv. Google. */
+function CompleteProfileBanner({ userId, lang }: { userId: string; lang: Lang }) {
+  const navigate = useNavigate();
+  const { data } = useQuery({
+    queryKey: ["my-profile-completeness", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, phone, street, postal_code, city")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Record<string, string | null> | null;
+    },
+  });
+  if (!data) return null;
+  const missing = ["first_name", "last_name", "phone", "street", "postal_code", "city"].some(
+    (k) => !String(data[k] ?? "").trim(),
+  );
+  if (!missing) return null;
+  const t = COMPLETE_COPY[lang] ?? COMPLETE_COPY.nl;
+  return (
+    <div className="mt-6 grid gap-3 rounded-2xl border border-[color:var(--color-terracotta)]/30 bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="min-w-0">
+        <p className="font-semibold">{t.title}</p>
+        <p className="text-sm text-muted-foreground">{t.body}</p>
+      </div>
+      <Button
+        className="min-h-[44px] rounded-full"
+        onClick={() =>
+          navigate({
+            to: pathFor("account", lang) as never,
+            search: { tab: "instellingen" } as never,
+            replace: true,
+          })
+        }
+      >
+        {t.cta} <ArrowRight className="ml-1.5 h-4 w-4" />
+      </Button>
+    </div>
   );
 }
