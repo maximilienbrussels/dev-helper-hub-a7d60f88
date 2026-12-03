@@ -12,7 +12,9 @@ export const NEON_AUTH_URL: string =
 
 export const NEON_DATA_API_URL: string =
   (import.meta.env["VITE_NEON_DATA_API_URL"] as string | undefined) ??
-  NEON_AUTH_URL.replace(".neonauth.", ".apirest.").replace(/\/auth\/?$/, "/type NeonClient = NeonPostgrestClient;
+  NEON_AUTH_URL.replace(".neonauth.", ".apirest.").replace(/\/auth\/?$/, "/rest/v1");
+
+type NeonClient = NeonPostgrestClient;
 
 let instance: NeonClient | null = null;
 
