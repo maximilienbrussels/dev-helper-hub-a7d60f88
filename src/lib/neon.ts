@@ -1,4 +1,4 @@
-import { createClient } from "@neondatabase/neon-js";
+import { NeonPostgrestClient } from "@neondatabase/postgrest-js";
 import { DEFAULT_NEON_AUTH_URL } from "./neon-auth-url";
 import { readSessionToken } from "./neon-auth-compat";
 
@@ -12,28 +12,29 @@ export const NEON_AUTH_URL: string =
 
 export const NEON_DATA_API_URL: string =
   (import.meta.env["VITE_NEON_DATA_API_URL"] as string | undefined) ??
-  NEON_AUTH_URL.replace(".neonauth.", ".apirest.").replace(/\/auth\/?$/, "/rest/v1");
-
-type NeonClient = ReturnType<typeof createClient>;
+  NEON_AUTH_URL.replace(".neonauth.", ".apirest.").replace(/\/auth\/?$/, "/type NeonClient = NeonPostgrestClient;
 
 let instance: NeonClient | null = null;
 
 /**
- * De client wordt LAZY gebouwd: de Worker-runtime verbiedt async I/O en random
- * waarden in global scope.
+ * Lazy client for the Data API only. Uses the lightweight PostgREST package:
+ * the full neon-js SDK bundles an auth library whose chunks crash the browser
+ * at start-up ("Cannot access 'APIError' before initialization").
  */
 export function getNeonClient(): NeonClient {
   if (!instance) {
-    instance = createClient({
-      dataApi: {
-        url: NEON_DATA_API_URL,
-        // De Data API krijgt onze eigen sessietoken mee wanneer die er is.
-        getToken: async () => {
-          if (typeof window === "undefined") return "";
-          return readSessionToken() ?? "";
-        },
-      },
-    } as unknown as Parameters<typeof createClient>[0]);
+    const authFetch: typeof fetch = async (input, init) => {
+      const headers = new Headers(init?.headers);
+      const token = typeof window === "undefined" ? null : readSessionToken();
+      if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+      return fetch(input, { ...init, headers });
+    };
+    instance = new NeonPostgrestClient({
+      dataApiUrl: NEON_DATA_API_URL,
+      options: { global: { fetch: authFetch } },
+    } as unknown as ConstructorParameters<typeof NeonPostgrestClient>[0]);
+  }
+t>[0]);
   }
   return instance;
 }
