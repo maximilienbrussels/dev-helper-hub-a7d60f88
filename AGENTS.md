@@ -41,3 +41,5 @@ use the editor.
 - Keep resident profile and managed-album selection shared across public views; validate absolute image URLs before storage normalization to prevent broken administrator selections.
 - Member Wallet issuance references the existing Loyalty class without resubmitting its review status; legacy Generic issuance includes its separate Generic class to avoid relying on a Loyalty resource.
 - Sponsorship certificate wording lives in one shared module used by both the server PDF and the live preview, so the preview never drifts from the delivered certificate.
+- Never set maxSize on the rolldown codeSplitting groups in vite.config.ts: size-based splitting produced circular chunks (lucide/better-auth) that blank the whole site at start-up.
+- Browser Data API client uses @neondatabase/postgrest-js directly, not the full neon-js SDK, so no auth library is shipped to the browser.
