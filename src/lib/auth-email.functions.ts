@@ -217,10 +217,9 @@ export const notifyWelcome = createServerFn({ method: "POST" })
     const claims = context.claims as { email?: string; name?: string } | null;
     const email = (claims?.email ?? "").trim();
     if (!email) return { ok: true as const };
-    const { checkRateLimit } = await import("./rate-limit.server");
-    // Eén welkomstmail per adres (venster van een jaar) — dubbele mails uitgesloten.
-    const first = await checkRateLimit("welcome-mail", email.toLowerCase(), 1, 365 * 24 * 3600);
-    if (!first) return { ok: true as const };
+    const { claimWelcomeMail } = await import("./welcome-mail.server");
+    // Eén welkomstmail per adres, fail-closed (geen mail bij twijfel).
+    if (!(await claimWelcomeMail(email))) return { ok: true as const };
     const { sendSecurityNotice } = await import("./auth-email.server");
     await sendSecurityNotice("welcome", email, claims?.name, normalizeMailLang(data.lang));
     return { ok: true as const };
