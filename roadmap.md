@@ -31,5 +31,5 @@
 - [x] Visitor guide: route planning links, farm code, visit checklist
 - [x] Live sponsorship ribbon / certificate preview (shared certificate wording with PDF)
 - [x] Rental studio: per-space gallery, half/full-day prices and quote request already present (checked)
-- [ ] Preview check: /qr/3 shows 'Dier niet gevonden' and a sign-in library start-up error in this sandbox preview — animal list came back empty; needs recheck after preview restart, likely sandbox database access
+- [x] Blank-screen start-up crash fixed (circular code chunks); /qr/3 opens Pino's passport again
 - [ ] Google Wallet live: blocked on fresh service-account key + Developer role in Wallet Console
