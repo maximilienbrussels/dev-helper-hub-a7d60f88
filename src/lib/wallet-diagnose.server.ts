@@ -30,7 +30,13 @@ export async function diagnoseWallet(): Promise<{ ok: boolean; steps: Step[] }> 
   let creds: ReturnType<typeof readWalletCredentials> = null;
   try {
     creds = readWalletCredentials();
-    add("sleutel lezen", Boolean(creds), creds ? `geldige sleutel, service account ${creds.clientEmail}` : "sleutel of e-mail ongeldig of ontbrekend");
+    const pem = creds?.privateKey ?? "";
+    const complete = /-----BEGIN PRIVATE KEY-----/.test(pem) && /-----END PRIVATE KEY-----/.test(pem);
+    add("sleutel lezen", Boolean(creds) && complete,
+      !creds ? "sleutel of e-mail ongeldig of ontbrekend"
+      : complete ? `volledige sleutel, service account ${creds.clientEmail}`
+      : "sleutel is onvolledig (BEGIN- of END-regel ontbreekt): plak het volledige JSON-bestand opnieuw");
+    if (!complete) return { ok: false, steps };
   } catch (e) {
     add("sleutel lezen", false, e instanceof Error ? e.message : "sleutel onleesbaar");
   }
