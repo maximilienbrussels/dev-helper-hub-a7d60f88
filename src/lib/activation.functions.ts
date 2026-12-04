@@ -24,7 +24,10 @@ export const requestActivationCode = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await (await import("./email-guard.server")).guardRate("activatie", data.email);
     const { isWhitelistedEmail } = await import("./activation.server");
-    if (!(await isWhitelistedEmail(data.email))) throw new Error(GEEN_TOEGANG);
+    if (!(await isWhitelistedEmail(data.email))) {
+      // Zelfde antwoord als bij een gekend adres: verraadt niet wie op de lijst staat.
+      return { ok: true as const, delivered: true, preview: false, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
+    }
 
     const server = await import("./auth-email.server");
     const preview = await server.isPreviewEnvironment();

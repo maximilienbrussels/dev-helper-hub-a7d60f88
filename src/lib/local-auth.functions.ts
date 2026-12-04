@@ -10,7 +10,7 @@ const emailSchema = z.string().trim().toLowerCase().email().max(254);
 const passwordSchema = z.string().min(8, "Kies een wachtwoord van minstens 8 tekens.").max(200);
 
 const safeNext = (value: unknown, fallback = "/account") =>
-  typeof value === "string" && value.startsWith("/") ? value : fallback;
+  typeof value === "string" && /^\/(?![\/\\])/.test(value) && !value.includes("\\") ? value : fallback;
 
 /** Aanmelden met e-mailadres en wachtwoord. */
 export const loginWithPassword = createServerFn({ method: "POST" })
@@ -91,6 +91,8 @@ export const resetPasswordWithToken = createServerFn({ method: "POST" })
     }
     const { user } = await auth.createUser({ email: consumed.email, emailVerified: true });
     await auth.setPassword(user.id, data.password);
+    // De herstellink kwam via de mailbox: dat bewijst eigendom van het adres.
+    await auth.markEmailVerified(user.id);
     const fresh = (await auth.findUserById(user.id)) ?? user;
     return { token: await auth.signSession(fresh), user: fresh };
   });
