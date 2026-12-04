@@ -195,8 +195,7 @@ export async function verifyPassword(
 export async function setPassword(userId: string, password: string): Promise<void> {
   const hash = await hashPassword(password);
   await db()`update public.app_users
-                set password_hash = ${hash}, updated_at = now(),
-                    email_verified_at = coalesce(email_verified_at, now())
+                set password_hash = ${hash}, updated_at = now()
               where id = ${userId}`;
 }
 

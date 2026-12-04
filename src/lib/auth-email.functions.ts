@@ -235,36 +235,33 @@ export const requestTeamLoginCode = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await (await import("./email-guard.server")).guardRate("team-magiclink", data.email);
     const server = await import("./auth-email.server");
-    const preview = await server.isPreviewEnvironment();
-    const hasKey = Boolean((await import("./brevo-override.server")).brevoApiKey());
 
     if (!(await isStaffEmail(data.email))) {
       // Onbekende adressen krijgen exact hetzelfde antwoord, zonder mail.
-      return { ok: true as const, delivered: true, preview: false };
+      return { ok: true as const, delivered: true, preview: false, reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, brevoMissing: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
     }
 
     const res = await server.sendTeamLoginCode(data.email, data.naam, data.lang, data.next);
-    // Terugval op het scherm: altijd in preview/dev, én in productie voor de
-    // vaste hoofdbeheerder zodat die nooit buitengesloten raakt als mail faalt.
-    const allowFallback = (preview || isSuperAdminEmail(data.email)) && !res.delivered;
+    // Nooit de code of link aan de aanvrager tonen: wie het adres intypt,
+    // bewijst daarmee niet dat hij de mailbox bezit.
+    if (!res.delivered) console.error("[team-login] mail niet verzonden:", res.reason);
     return {
       ok: true as const,
-      delivered: res.delivered,
-      reason: res.reason,
-      error: res.error,
-      brevoMissing: !hasKey,
-      preview,
-      canDiagnose: isSuperAdminEmail(data.email),
-      devCode: allowFallback ? res.code : undefined,
-      devUrl: allowFallback ? res.url : undefined,
+      delivered: true,
+      preview: false,
+      reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, brevoMissing: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined,
     };
 
   });
 
 /** Tijdelijk een Brevo-sleutel instellen om live verzending te testen (preview/dev). */
 export const setBrevoKeyForSession = createServerFn({ method: "POST" })
+  .middleware([requireAuth])
   .validator((d: unknown) => z.object({ key: z.string().trim().min(10).max(300) }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { resolveAccess } = await import("./permission-core.server");
+    const access = await resolveAccess({ userId: context.userId, claims: context.claims });
+    if (!access.fullAccess) throw new Error("Geen toegang.");
     const server = await import("./auth-email.server");
     if (!(await server.isPreviewEnvironment())) {
       throw new Error("Dit kan enkel in preview of lokale ontwikkeling.");

@@ -51,6 +51,9 @@ const PRIVILEGED_ROLES = new Set<string>([
   "eigenaar",
   "superadmin",
   "super-admin",
+  "admin",
+  "administrator",
+  "beheerder",
 ]);
 function isPrivilegedRole(role: string): boolean {
   return PRIVILEGED_ROLES.has(role.trim().toLowerCase());
@@ -228,9 +231,16 @@ export const setRolePermission = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertRight(context, "manage_rights");
+    const mine = await assertRight(context, "manage_rights");
     if ((FULL_ACCESS_ROLES as readonly string[]).includes(data.role)) {
       throw new Error("Deze rol heeft altijd alle rechten en kan niet beperkt worden.");
+    }
+    // Niemand behalve een eigenaar mag de rechten van zijn eigen rol(len) uitbreiden.
+    if (!mine.isOwner && data.allowed && mine.roles.map((r) => String(r).toLowerCase()).includes(data.role.toLowerCase())) {
+      throw new Error("Je kan je eigen rol geen extra rechten geven.");
+    }
+    if (!mine.isOwner && isPrivilegedRole(data.role)) {
+      throw new Error("Enkel een eigenaar kan beheerdersrollen aanpassen.");
     }
     if (data.permission === "manage_rights" && !data.allowed) {
       await assertNoSelfLockout(context, data.role);
@@ -386,6 +396,10 @@ export const setUserRoles = createServerFn({ method: "POST" })
     // accounts met zo'n rol aanpassen.
     if (!mine.isOwner && (had.some(isPrivilegedRole) || data.roles.some(isPrivilegedRole))) {
       throw new Error("Enkel een eigenaar kan eigenaars- of super-adminrollen beheren.");
+    }
+    // Eigen rollen uitbreiden kan enkel een eigenaar.
+    if (!mine.isOwner && data.userId === String(context.userId) && data.roles.some((r) => !had.includes(r))) {
+      throw new Error("Je kan jezelf geen extra rollen geven.");
     }
 
     // Nooit de laatste eigenaar verwijderen.

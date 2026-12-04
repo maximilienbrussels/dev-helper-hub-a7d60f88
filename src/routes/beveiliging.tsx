@@ -51,7 +51,8 @@ export const Route = createFileRoute("/beveiliging")({
   component: SecurityRoot,
 });
 
-const safeNext = (n?: string) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/account");
+const safeNext = (n?: string) =>
+  n && /^\/(?![\/\\])/.test(n) && !n.includes("\\") && !/[\u0000-\u001f]/.test(n) ? n : "/account";
 const errMsg = (e: unknown) => (e instanceof Error && e.message ? e.message : "Er ging iets mis.");
 
 type Method = "passkey" | "totp" | "phone";

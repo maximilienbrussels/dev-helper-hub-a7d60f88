@@ -252,12 +252,34 @@ export const deleteProductImageFile = createServerFn({ method: "POST" })
       `) as Array<{ url: string | null; file_key: string | null }>;
       const row = rows[0];
       await db`delete from product_images where id = ${data.id}`;
-      if (row?.file_key) {
+      // Enkel bestanden die voor de winkel geüpload werden en nergens anders
+      // meer gebruikt worden, verdwijnen uit de opslag. Andere sleutels of
+      // URL's worden alleen losgekoppeld.
+      const stillUsed = row
+        ? ((await db`
+            select 1 from product_images
+             where (file_key is not null and file_key = ${row.file_key ?? null})
+                or (url is not null and url = ${row.url ?? null})
+             limit 1
+          `) as unknown[]).length > 0
+        : true;
+      const shopKey = (k: string) => /^shop\/[^\s]+$/.test(k.replace(/^\/+/, "")) && !k.includes("..");
+      const shopUrl = (u: string) => {
+        try {
+          const path = decodeURIComponent(new URL(u).pathname);
+          return /\/shop\//.test(path) && !path.includes("..");
+        } catch {
+          return false;
+        }
+      };
+      if (stillUsed) {
+        /* nog in gebruik: niets wissen */
+      } else if (row?.file_key && shopKey(row.file_key)) {
         const { deleteMediaObjects } = await import("./scaleway-media.server");
         await deleteMediaObjects([row.file_key]).catch((error: unknown) => {
           console.error("[shop] bestand wissen mislukt:", error);
         });
-      } else if (row?.url) {
+      } else if (!row?.file_key && row?.url && shopUrl(row.url)) {
         const { deleteByPublicUrl } = await import("./s3.server");
         await deleteByPublicUrl(row.url).catch((error: unknown) => {
           console.error("[shop] bestand wissen mislukt:", error);

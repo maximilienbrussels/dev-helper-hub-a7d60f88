@@ -137,7 +137,7 @@ export async function resolveAccessRaw(context: PermissionContext): Promise<Acce
   const email = await resolveUserEmail(context);
   // Vaste superadmins zijn per definitie bekend: geen catch-22 met een lege
   // email_verified_at na wachtwoord-aanmaak of directe import.
-  const emailVerified = isSuperAdminEmail(email) || (await isEmailVerified(context.userId, email));
+  const emailVerified = await isEmailVerified(context.userId, email);
   const isFixedOwner = emailVerified && isSuperAdminEmail(email);
 
   if (isFixedOwner && email) {
