@@ -20,7 +20,8 @@ export const issueBadge = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .validator((d: unknown) => badgeInputSchema.parse(d))
   .handler(async ({ data, context }) => {
-    await requirePermission(context, "view_academy");
+    // Badges uitreiken is een beheeractie, geen leesrecht.
+    await requirePermission(context, "manage_academy");
     const { issueRoutBadge } = await import("./rout-extras.server");
     return issueRoutBadge(data, String(context.userId));
   });

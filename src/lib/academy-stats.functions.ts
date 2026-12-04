@@ -55,6 +55,7 @@ export const logAntwoord = createServerFn({ method: "POST" })
     z
       .object({
         poging_id: z.string().uuid(),
+        poging_token: z.string().min(10).max(200),
         vraag_id: z.string().uuid(),
         module: z.number().int().min(1).max(9),
         juist: z.boolean(),
@@ -64,6 +65,8 @@ export const logAntwoord = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { verifyPoging } = await import("./academy-token.server");
+    if (!verifyPoging(data.poging_id, data.poging_token)) return { ok: true };
     const sql = db();
     try {
       // Alleen een lopende poging, binnen het vragenaantal, en een vraag van
@@ -99,10 +102,12 @@ export const logAntwoord = createServerFn({ method: "POST" })
 export const finishPoging = createServerFn({ method: "POST" })
   .validator((d: unknown) =>
     z
-      .object({ poging_id: z.string().uuid(), status: z.enum(["geslaagd", "gezakt"]) })
+      .object({ poging_id: z.string().uuid(), poging_token: z.string().min(10).max(200), status: z.enum(["geslaagd", "gezakt"]) })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { verifyPoging } = await import("./academy-token.server");
+    if (!verifyPoging(data.poging_id, data.poging_token)) return { ok: true };
     const sql = db();
     try {
       await sql`

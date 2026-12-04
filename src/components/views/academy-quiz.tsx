@@ -196,7 +196,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
   const logAntwoordFn = useServerFn(logAntwoord);
   const finishPogingFn = useServerFn(finishPoging);
   /** Anoniem poging-id voor de statistieken; nooit blokkerend. */
-  const pogingRef = useRef<string | null>(null);
+  const pogingRef = useRef<{ id: string; token: string } | null>(null);
   /** Focus en toetsenbord: de vraagkop krijgt focus bij elke nieuwe vraag. */
   const vraagKopRef = useRef<HTMLHeadingElement | null>(null);
   const optiesRef = useRef<HTMLUListElement | null>(null);
@@ -282,7 +282,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
           },
         })
           .then((r) => {
-            pogingRef.current = r.poging_id;
+            pogingRef.current = r.poging_id && r.poging_token ? { id: r.poging_id, token: r.poging_token } : null;
           })
           .catch(() => {
             /* meten mag het examen nooit hinderen */
@@ -443,7 +443,8 @@ export function AcademyQuiz({ slug }: { slug: string }) {
       if (!poging || !doelgroep) return;
       void logAntwoordFn({
         data: {
-          poging_id: poging,
+          poging_id: poging.id,
+          poging_token: poging.token,
           vraag_id: vraag.id,
           module: vraag.module ?? 1,
           juist,
@@ -463,7 +464,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
       const poging = pogingRef.current;
       if (!poging) return;
       pogingRef.current = null;
-      void finishPogingFn({ data: { poging_id: poging, status } }).catch(() => {});
+      void finishPogingFn({ data: { poging_id: poging.id, poging_token: poging.token, status } }).catch(() => {});
     },
     [finishPogingFn],
   );

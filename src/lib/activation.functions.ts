@@ -26,7 +26,7 @@ export const requestActivationCode = createServerFn({ method: "POST" })
     const { isWhitelistedEmail } = await import("./activation.server");
     if (!(await isWhitelistedEmail(data.email))) {
       // Zelfde antwoord als bij een gekend adres: verraadt niet wie op de lijst staat.
-      return { ok: true as const, delivered: true, preview: false, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
+      return { ok: true as const, delivered: true, preview: false, reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
     }
 
     const server = await import("./auth-email.server");
@@ -42,7 +42,7 @@ export const requestActivationCode = createServerFn({ method: "POST" })
     void preview;
     if (!res.delivered) console.error("[activatie] mail niet verzonden:", res.reason);
     // Altijd hetzelfde antwoord en nooit de code zelf: die gaat enkel per mail.
-    return { ok: true as const, delivered: true, preview: false, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
+    return { ok: true as const, delivered: true, preview: false, reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
 
   });
 

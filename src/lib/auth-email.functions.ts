@@ -238,7 +238,7 @@ export const requestTeamLoginCode = createServerFn({ method: "POST" })
 
     if (!(await isStaffEmail(data.email))) {
       // Onbekende adressen krijgen exact hetzelfde antwoord, zonder mail.
-      return { ok: true as const, delivered: true, preview: false };
+      return { ok: true as const, delivered: true, preview: false, reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, brevoMissing: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
     }
 
     const res = await server.sendTeamLoginCode(data.email, data.naam, data.lang, data.next);
@@ -249,9 +249,7 @@ export const requestTeamLoginCode = createServerFn({ method: "POST" })
       ok: true as const,
       delivered: true,
       preview: false,
-      brevoMissing: false,
-      devCode: undefined as string | undefined,
-      devUrl: undefined as string | undefined,
+      reason: undefined as string | undefined, error: undefined as string | undefined, canDiagnose: false, brevoMissing: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined,
     };
 
   });
