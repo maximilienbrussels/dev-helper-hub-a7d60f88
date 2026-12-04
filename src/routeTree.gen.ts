@@ -104,6 +104,7 @@ import { Route as ApiAdminCoPilotRouteImport } from './routes/api/admin/co-pilot
 import { Route as ApiAdminInitS3CorsRouteImport } from './routes/api/admin/init-s3-cors'
 import { Route as ApiAdminPresignedUploadRouteImport } from './routes/api/admin/presigned-upload'
 import { Route as ApiAdminUploadS3RouteImport } from './routes/api/admin/upload-s3'
+import { Route as ApiAdminWalletDiagnoseRouteImport } from './routes/api/admin/wallet-diagnose'
 import { Route as ApiAuthBlueskyRouteImport } from './routes/api/auth/bluesky'
 import { Route as ApiAuthConfigCheckRouteImport } from './routes/api/auth/config-check'
 import { Route as ApiAuthGithubRouteImport } from './routes/api/auth/github'
@@ -651,6 +652,11 @@ const ApiAdminUploadS3Route = ApiAdminUploadS3RouteImport.update({
   path: '/api/admin/upload-s3',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminWalletDiagnoseRoute = ApiAdminWalletDiagnoseRouteImport.update({
+  id: '/api/admin/wallet-diagnose',
+  path: '/api/admin/wallet-diagnose',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthBlueskyRoute = ApiAuthBlueskyRouteImport.update({
   id: '/api/auth/bluesky',
   path: '/api/auth/bluesky',
@@ -1096,6 +1102,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/init-s3-cors': typeof ApiAdminInitS3CorsRoute
   '/api/admin/presigned-upload': typeof ApiAdminPresignedUploadRoute
   '/api/admin/upload-s3': typeof ApiAdminUploadS3Route
+  '/api/admin/wallet-diagnose': typeof ApiAdminWalletDiagnoseRoute
   '/api/auth/bluesky': typeof ApiAuthBlueskyRoute
   '/api/auth/config-check': typeof ApiAuthConfigCheckRoute
   '/api/auth/github': typeof ApiAuthGithubRoute
@@ -1256,6 +1263,7 @@ export interface FileRoutesByTo {
   '/api/admin/init-s3-cors': typeof ApiAdminInitS3CorsRoute
   '/api/admin/presigned-upload': typeof ApiAdminPresignedUploadRoute
   '/api/admin/upload-s3': typeof ApiAdminUploadS3Route
+  '/api/admin/wallet-diagnose': typeof ApiAdminWalletDiagnoseRoute
   '/api/auth/bluesky': typeof ApiAuthBlueskyRoute
   '/api/auth/config-check': typeof ApiAuthConfigCheckRoute
   '/api/auth/github': typeof ApiAuthGithubRoute
@@ -1421,6 +1429,7 @@ export interface FileRoutesById {
   '/api/admin/init-s3-cors': typeof ApiAdminInitS3CorsRoute
   '/api/admin/presigned-upload': typeof ApiAdminPresignedUploadRoute
   '/api/admin/upload-s3': typeof ApiAdminUploadS3Route
+  '/api/admin/wallet-diagnose': typeof ApiAdminWalletDiagnoseRoute
   '/api/auth/bluesky': typeof ApiAuthBlueskyRoute
   '/api/auth/config-check': typeof ApiAuthConfigCheckRoute
   '/api/auth/github': typeof ApiAuthGithubRoute
@@ -1586,6 +1595,7 @@ export interface FileRouteTypes {
     | '/api/admin/init-s3-cors'
     | '/api/admin/presigned-upload'
     | '/api/admin/upload-s3'
+    | '/api/admin/wallet-diagnose'
     | '/api/auth/bluesky'
     | '/api/auth/config-check'
     | '/api/auth/github'
@@ -1746,6 +1756,7 @@ export interface FileRouteTypes {
     | '/api/admin/init-s3-cors'
     | '/api/admin/presigned-upload'
     | '/api/admin/upload-s3'
+    | '/api/admin/wallet-diagnose'
     | '/api/auth/bluesky'
     | '/api/auth/config-check'
     | '/api/auth/github'
@@ -1910,6 +1921,7 @@ export interface FileRouteTypes {
     | '/api/admin/init-s3-cors'
     | '/api/admin/presigned-upload'
     | '/api/admin/upload-s3'
+    | '/api/admin/wallet-diagnose'
     | '/api/auth/bluesky'
     | '/api/auth/config-check'
     | '/api/auth/github'
@@ -2054,6 +2066,7 @@ export interface RootRouteChildren {
   ApiAdminInitS3CorsRoute: typeof ApiAdminInitS3CorsRoute
   ApiAdminPresignedUploadRoute: typeof ApiAdminPresignedUploadRoute
   ApiAdminUploadS3Route: typeof ApiAdminUploadS3Route
+  ApiAdminWalletDiagnoseRoute: typeof ApiAdminWalletDiagnoseRoute
   ApiAuthBlueskyRoute: typeof ApiAuthBlueskyRoute
   ApiAuthConfigCheckRoute: typeof ApiAuthConfigCheckRoute
   ApiAuthGithubRoute: typeof ApiAuthGithubRoute
@@ -2784,6 +2797,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminUploadS3RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/wallet-diagnose': {
+      id: '/api/admin/wallet-diagnose'
+      path: '/api/admin/wallet-diagnose'
+      fullPath: '/api/admin/wallet-diagnose'
+      preLoaderRoute: typeof ApiAdminWalletDiagnoseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/bluesky': {
       id: '/api/auth/bluesky'
       path: '/api/auth/bluesky'
@@ -3467,6 +3487,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminInitS3CorsRoute: ApiAdminInitS3CorsRoute,
   ApiAdminPresignedUploadRoute: ApiAdminPresignedUploadRoute,
   ApiAdminUploadS3Route: ApiAdminUploadS3Route,
+  ApiAdminWalletDiagnoseRoute: ApiAdminWalletDiagnoseRoute,
   ApiAuthBlueskyRoute: ApiAuthBlueskyRoute,
   ApiAuthConfigCheckRoute: ApiAuthConfigCheckRoute,
   ApiAuthGithubRoute: ApiAuthGithubRoute,
