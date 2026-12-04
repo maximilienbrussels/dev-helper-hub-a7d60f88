@@ -96,7 +96,18 @@ export const Route = createFileRoute("/api/checkout/create-session")({
         const origin = (() => {
           const raw = request.headers.get("origin") ?? request.headers.get("referer");
           try {
-            if (raw) return new URL(raw).origin;
+            if (raw) {
+              const o = new URL(raw);
+              // Alleen onze eigen domeinen als terugkeeradres naar de betaalpagina.
+              const host = o.hostname.toLowerCase();
+              const allowed =
+                o.protocol === "https:" &&
+                (host === "maximilien.brussels" ||
+                  host === "www.maximilien.brussels" ||
+                  host.endsWith(".lovableproject.com") ||
+                  host.endsWith(".lovable.app"));
+              if (allowed) return o.origin;
+            }
           } catch {
             /* val terug op het productiedomein */
           }

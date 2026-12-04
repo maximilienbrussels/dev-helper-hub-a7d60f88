@@ -242,8 +242,6 @@ export const requestTeamLoginCode = createServerFn({ method: "POST" })
     }
 
     const res = await server.sendTeamLoginCode(data.email, data.naam, data.lang, data.next);
-    // Terugval op het scherm: altijd in preview/dev, én in productie voor de
-    // vaste hoofdbeheerder zodat die nooit buitengesloten raakt als mail faalt.
     // Nooit de code of link aan de aanvrager tonen: wie het adres intypt,
     // bewijst daarmee niet dat hij de mailbox bezit.
     if (!res.delivered) console.error("[team-login] mail niet verzonden:", res.reason);
