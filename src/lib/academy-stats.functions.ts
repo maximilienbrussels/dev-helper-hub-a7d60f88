@@ -39,10 +39,13 @@ export const startPoging = createServerFn({ method: "POST" })
          where a.id = ${data.academy_id}::uuid
         returning id
       `) as Array<{ id: string }>;
-      return { poging_id: rows[0]?.id ?? null };
+      const id = rows[0]?.id ?? null;
+      const { signPoging } = await import("./academy-token.server");
+      const token = id ? signPoging(id) : null;
+      return { poging_id: token ? id : null, poging_token: token };
     } catch {
       // Statistieken mogen een examen nooit blokkeren.
-      return { poging_id: null };
+      return { poging_id: null, poging_token: null };
     }
   });
 
