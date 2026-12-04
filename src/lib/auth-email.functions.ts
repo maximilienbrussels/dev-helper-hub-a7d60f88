@@ -235,8 +235,6 @@ export const requestTeamLoginCode = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await (await import("./email-guard.server")).guardRate("team-magiclink", data.email);
     const server = await import("./auth-email.server");
-    const preview = await server.isPreviewEnvironment();
-    const hasKey = Boolean((await import("./brevo-override.server")).brevoApiKey());
 
     if (!(await isStaffEmail(data.email))) {
       // Onbekende adressen krijgen exact hetzelfde antwoord, zonder mail.

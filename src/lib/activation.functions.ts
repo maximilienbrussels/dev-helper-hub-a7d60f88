@@ -39,19 +39,10 @@ export const requestActivationCode = createServerFn({ method: "POST" })
       next,
     );
     if (!res.code) throw new Error("Activatiecode aanmaken lukte niet. Probeer later opnieuw.");
-    const { isSuperAdminEmail } = await import("./superadmin");
-    // Hoofdbeheerder raakt nooit buitengesloten: bij mislukte mail toont het
-    // scherm de code, ook in productie.
-    const allowFallback = (preview || isSuperAdminEmail(data.email)) && !res.delivered;
-    return {
-      ok: true as const,
-      delivered: res.delivered,
-      reason: res.reason,
-      error: res.error,
-      preview,
-      canDiagnose: isSuperAdminEmail(data.email),
-      devCode: allowFallback ? res.code : undefined,
-    };
+    void preview;
+    if (!res.delivered) console.error("[activatie] mail niet verzonden:", res.reason);
+    // Altijd hetzelfde antwoord en nooit de code zelf: die gaat enkel per mail.
+    return { ok: true as const, delivered: true, preview: false, canDiagnose: false, devCode: undefined as string | undefined, devUrl: undefined as string | undefined };
 
   });
 
