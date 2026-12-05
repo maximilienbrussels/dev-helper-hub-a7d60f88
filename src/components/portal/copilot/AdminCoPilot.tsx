@@ -88,20 +88,15 @@ export function AdminCoPilot({ embedded = false }: { embedded?: boolean } = {}) 
     }
     setUploading(true);
     try {
+      const form = new FormData();
+      form.append("file", file);
       const res = await fetch("/api/admin/upload-s3", {
         method: "POST",
-        headers: { "content-type": "application/json", ...(await authHeader()) },
-        body: JSON.stringify({ fileName: file.name, fileType: file.type }),
+        headers: { ...(await authHeader()) },
+        body: form,
       });
       if (!res.ok) throw new Error(await res.text());
-      const { uploadUrl, publicUrl, headers } = (await res.json()) as {
-        uploadUrl: string;
-        publicUrl: string;
-        headers?: Record<string, string>;
-      };
-      const putHeaders = headers ?? { "content-type": file.type };
-      const put = await fetch(uploadUrl, { method: "PUT", headers: putHeaders, body: file });
-      if (!put.ok) throw new Error(`Upload mislukt [${put.status}]`);
+      const { publicUrl } = (await res.json()) as { publicUrl: string };
       setPendingImages((prev) => [...prev, { url: publicUrl, name: file.name }]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Opladen mislukt.");
