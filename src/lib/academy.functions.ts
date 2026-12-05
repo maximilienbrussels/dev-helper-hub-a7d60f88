@@ -240,8 +240,10 @@ export const checkAntwoord = createServerFn({ method: "POST" })
       (await sql`
       select id, correcte_optie_index, opties, vraag_type, correct_getal, getal_marge,
              wist_je_dat, wist_je_dat_fr, wist_je_dat_en
-        from academy_vragen
-       where id = ${data.vraag_id}
+        from academy_vragen v
+       where v.id = ${data.vraag_id}
+         and exists (select 1 from academies a
+                      where a.id = v.academy_id and a.is_active = true and a.status = 'gepubliceerd')
        limit 1
     `) as Array<{
         correcte_optie_index: number;

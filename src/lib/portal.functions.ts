@@ -289,11 +289,23 @@ export const toggleServiceActive = createServerFn({ method: "POST" })
   });
 
 
+/** Enkel wie zelf al beheerder is mag de beheerdersrol toekennen; niemand promoveert zichzelf. */
+async function assertCanGrantRole(actorId: string, targetId: string | null, role: string) {
+  if (role !== "admin") return;
+  const { dbAdmin } = await import("@/lib/db-admin.server");
+  const { data } = await dbAdmin.from("user_roles").select("role").eq("user_id", actorId);
+  const mine = ((data ?? []) as Array<{ role: string }>).map((r) => String(r.role));
+  const actorIsAdmin = mine.some((r) => ["admin", "owner", "super_admin"].includes(r));
+  if (!actorIsAdmin) throw new Error("Enkel een beheerder kan de beheerdersrol toekennen.");
+  void targetId;
+}
+
 export const saveStaffMember = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .validator((d: unknown) => staffInput.parse(d))
   .handler(async ({ data, context }) => {
     await requirePermission(context, "manage_team");
+    await assertCanGrantRole(String(context.userId), data.id, data.role);
     if (data.id === context.userId && data.role !== "admin") {
       throw new Error("Je kan je eigen beheerdersrol niet verwijderen.");
     }
@@ -330,6 +342,13 @@ export const inviteStaffMember = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await requirePermission(context, "manage_team");
+    await assertCanGrantRole(String(context.userId), null, data.role);
+    {
+      const { checkRateLimit } = await import("./rate-limit.server");
+      const okActor = await checkRateLimit("staff-invite-actor", String(context.userId), 10, 3600);
+      const okMail = await checkRateLimit("staff-invite-email", data.email.toLowerCase(), 3, 86400);
+      if (!okActor || !okMail) throw new Error("Te veel uitnodigingen na elkaar. Probeer later opnieuw.");
+    }
 
     const { dbAdmin } = await import("@/lib/db-admin.server");
     const { inviteUser } = await import("./neon-auth-admin.server");

@@ -61,6 +61,14 @@ function isPrivilegedRole(role: string): boolean {
 
 /* ------------------------------------------------------------------ helpers */
 
+/** Begrenst uitnodigingen per beheerder en per ontvanger, zodat de mailer geen spamrelay wordt. */
+async function assertInviteBudget(actorId: string, email: string) {
+  const { checkRateLimit } = await import("./rate-limit.server");
+  const okActor = await checkRateLimit("staff-invite-actor", actorId, 10, 3600);
+  const okMail = await checkRateLimit("staff-invite-email", email, 3, 86400);
+  if (!okActor || !okMail) throw new Error("Te veel uitnodigingen na elkaar. Probeer later opnieuw.");
+}
+
 type Ctx = { userId: string; claims: unknown };
 
 async function sql() {
@@ -266,9 +274,21 @@ export const saveRolePermissions = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertRight(context, "manage_rights");
+    const mine = await assertRight(context, "manage_rights");
     if ((FULL_ACCESS_ROLES as readonly string[]).includes(data.role)) {
       throw new Error("Deze rol heeft altijd alle rechten en kan niet beperkt worden.");
+    }
+    if (!mine.isOwner && isPrivilegedRole(data.role)) {
+      throw new Error("Enkel een eigenaar kan beheerdersrollen aanpassen.");
+    }
+    if (!mine.isOwner && mine.roles.map((r) => String(r).toLowerCase()).includes(data.role.toLowerCase())) {
+      const cur = (await (await sql())`
+        select permission from role_permissions where role::text = ${data.role} and allowed = true
+      `) as Array<{ permission: string }>;
+      const had = new Set(cur.map((r) => r.permission));
+      if (data.permissions.some((p) => !had.has(p))) {
+        throw new Error("Je kan je eigen rol geen extra rechten geven.");
+      }
     }
     if (!data.permissions.includes("manage_rights")) {
       await assertNoSelfLockout(context, data.role);
@@ -300,7 +320,13 @@ export const createRole = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertRight(context, "manage_rights");
+    const mine = await assertRight(context, "manage_rights");
+    if (!mine.isOwner && isPrivilegedRole(data.role)) {
+      throw new Error("Enkel een eigenaar kan beheerdersrollen aanpassen.");
+    }
+    if (!mine.isOwner && mine.roles.map((r) => String(r).toLowerCase()).includes(data.role.toLowerCase())) {
+      throw new Error("Je kan je eigen rol niet aanpassen.");
+    }
     const db = await sql();
 
     const existing = (await db`
@@ -473,6 +499,7 @@ export const addPortalUser = createServerFn({ method: "POST" })
 
     const db = await sql();
     const email = data.email.trim().toLowerCase();
+    await assertInviteBudget(String(context.userId), email);
     const known = new Set((await loadRoles()).map((r) => r.role));
     const roles = data.roles.filter((r) => known.has(r));
     if (roles.length === 0) throw new Error("Kies minstens één geldige rol.");
