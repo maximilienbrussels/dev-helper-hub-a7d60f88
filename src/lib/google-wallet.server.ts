@@ -225,7 +225,7 @@ export type SmartTapConfig = { redemptionIssuers: string[]; redemptionValue: str
 
 const MEMBER_LABELS: Record<
   WalletLocale,
-  { title: string; member: string; number: string; balance: string; tier: string; site: string }
+  { title: string; member: string; number: string; balance: string; tier: string; site: string; profile: string }
 > = {
   nl: {
     title: "Mijn Hooi - Digital Pass",
@@ -234,6 +234,7 @@ const MEMBER_LABELS: Record<
     balance: "Hoefjes",
     tier: "Status",
     site: "Website",
+    profile: "Mijn openbaar profiel",
   },
   fr: {
     title: "Mijn Hooi - Digital Pass",
@@ -242,6 +243,7 @@ const MEMBER_LABELS: Record<
     balance: "Hoefjes",
     tier: "Statut",
     site: "Site web",
+    profile: "Mon profil public",
   },
   en: {
     title: "Mijn Hooi - Digital Pass",
@@ -250,6 +252,7 @@ const MEMBER_LABELS: Record<
     balance: "Hoefjes",
     tier: "Status",
     site: "Website",
+    profile: "My public profile",
   },
 };
 
@@ -265,6 +268,8 @@ export type WalletMemberInput = {
   hooiBalance: number;
   tier?: string;
   locale: WalletLocale;
+  /** Alleen gezet wanneer het openbaar profiel van dit lid actief is. */
+  publicProfileUrl?: string;
 };
 
 /** Bouwt het generic-pass object voor de Mijn Hooi ledenkaart. */

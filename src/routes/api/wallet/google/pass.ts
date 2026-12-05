@@ -51,7 +51,20 @@ export const Route = createFileRoute("/api/wallet/google/pass")({
           );
         }
 
-          const saveUrl = await createMemberSaveUrl(input, creds);
+          let publicProfileUrl: string | undefined;
+          try {
+            const { ensureProfile } = await import("@/lib/public-profile.server");
+            const profile = await ensureProfile(input.memberId);
+            if (profile.is_public && /^[A-Za-z0-9_-]{4,64}$/.test(profile.public_id)) {
+              publicProfileUrl = `https://maximilien.brussels/${input.locale}/u/${profile.public_id}`;
+            }
+          } catch {
+            // Profiel onbereikbaar: pas zonder profiellink uitgeven.
+          }
+          const saveUrl = await createMemberSaveUrl(
+            publicProfileUrl ? { ...input, publicProfileUrl } : input,
+            creds,
+          );
           return Response.json({ success: true, saveUrl }, { headers: { "Cache-Control": "no-store" } });
         } catch (err) {
           if (err instanceof WalletKeyError) {
