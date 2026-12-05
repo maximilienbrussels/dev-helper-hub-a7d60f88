@@ -137,34 +137,11 @@ export const startPasskeyLogin = createServerFn({ method: "POST" })
 
     const { rpID } = await webauthnContext();
 
-    let allowCredentials:
-      { id: string; transports?: ("ble" | "hybrid" | "internal" | "nfc" | "usb")[] }[] | undefined;
-
-    if (data.email) {
-      const { dbAdmin } = await import("@/lib/db-admin.server");
-      const { data: profile } = await dbAdmin
-        .from("app_users")
-        .select("id")
-        .eq("email", data.email)
-        .maybeSingle();
-      if (profile) {
-        const { data: creds } = await dbAdmin
-          .from("webauthn_credentials")
-          .select("credential_id, transports")
-          .eq("user_id", profile.id);
-        if (creds && creds.length > 0) {
-          allowCredentials = creds.map((c) => ({
-            id: c.credential_id,
-            transports: (c.transports ?? undefined) as
-              ("ble" | "hybrid" | "internal" | "nfc" | "usb")[] | undefined,
-          }));
-        }
-      }
-    }
-
+    // Bewust geen allowCredentials: zo lekt deze publieke stap nooit de
+    // sleutel-ID's van een gekozen account (discoverable passkeys volstaan).
     const options = await generateAuthenticationOptions({
       rpID,
-      allowCredentials,
+      allowCredentials: undefined,
       userVerification: "preferred",
     });
 

@@ -20,19 +20,18 @@ export const Route = createFileRoute("/api/events/checkout")({
 
         const { registerAtomic, sendRegistrationMail, PENDING_MINUTES } = await import("@/lib/event-signup.server");
         const res = await registerAtomic({ ...data, paid: true });
-        if (!res.ok) return Response.json({ error: res.reason }, { status: 409 });
+        if (!res.ok) {
+          // Een bestaande inschrijving verraden we niet: zelfde neutrale antwoord als bij succes.
+          if (res.reason === "duplicate") return Response.json({ status: "received" });
+          return Response.json({ error: res.reason }, { status: 409 });
+        }
         if (res.status === "waitlist") {
           await sendRegistrationMail(res.id, "waitlist").catch(() => undefined);
           return Response.json({ status: "waitlist" });
         }
 
-        let origin = "https://maximilien.brussels";
-        try {
-          const raw = request.headers.get("origin") ?? request.headers.get("referer");
-          if (raw) origin = new URL(raw).origin;
-        } catch {
-          /* standaarddomein */
-        }
+        const { trustedOrigin } = await import("@/lib/safe-origin");
+        const origin = trustedOrigin(request);
         const back =
           data.returnPath && /^\/[a-z0-9/_-]*$/i.test(data.returnPath) && !data.returnPath.startsWith("//")
             ? data.returnPath

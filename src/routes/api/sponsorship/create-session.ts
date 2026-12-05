@@ -43,15 +43,8 @@ export const Route = createFileRoute("/api/sponsorship/create-session")({
         if (!tier || tier.legacy) return Response.json({ error: "unknown_tier" }, { status: 400 });
 
         const { pathFor, subPathFor } = await import("@/lib/routes-i18n");
-        const origin = (() => {
-          const raw = request.headers.get("origin") ?? request.headers.get("referer");
-          try {
-            if (raw) return new URL(raw).origin;
-          } catch {
-            /* val terug op het productiedomein */
-          }
-          return "https://maximilien.brussels";
-        })();
+        const { trustedOrigin } = await import("@/lib/safe-origin");
+        const origin = trustedOrigin(request);
         const pagePath = subPathFor("support", input.lang, "sponsor") || pathFor("support", input.lang);
 
         try {

@@ -44,15 +44,8 @@ export const Route = createFileRoute("/api/donation/create-session")({
           return Response.json({ error: "stripe_not_configured" }, { status: 503 });
         }
 
-        const origin = (() => {
-          const raw = request.headers.get("origin") ?? request.headers.get("referer");
-          try {
-            if (raw) return new URL(raw).origin;
-          } catch {
-            /* productiedomein */
-          }
-          return "https://maximilien.brussels";
-        })();
+        const { trustedOrigin } = await import("@/lib/safe-origin");
+        const origin = trustedOrigin(request);
         const back = input.returnPath && !input.returnPath.startsWith("//") ? input.returnPath : "/steun";
         const monthly = input.frequency === "monthly";
         const metadata = {

@@ -50,13 +50,8 @@ export const Route = createFileRoute("/api/invitation/order-session")({
         const { stripeConfigured, stripeServer } = await import("@/lib/stripe.server");
         if (!stripeConfigured()) return Response.json({ error: "stripe_not_configured" }, { status: 503 });
 
-        let origin = "https://maximilien.brussels";
-        try {
-          const raw = request.headers.get("origin") ?? request.headers.get("referer");
-          if (raw) origin = new URL(raw).origin;
-        } catch {
-          /* standaarddomein */
-        }
+        const { trustedOrigin } = await import("@/lib/safe-origin");
+        const origin = trustedOrigin(request);
         const c = input.card;
         const session = await stripeServer().checkout.sessions.create({
           mode: "payment",

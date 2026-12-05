@@ -43,7 +43,11 @@ export const registerForEvent = createServerFn({ method: "POST" })
     await (await import("./email-guard.server")).guardRate("event-signup", data.email);
     const { registerAtomic, sendRegistrationMail } = await import("./event-signup.server");
     const res = await registerAtomic({ ...data, paid: false });
-    if (!res.ok) return { ok: false as const, reason: res.reason };
+    if (!res.ok) {
+      // Niet prijsgeven of dit e-mailadres al ingeschreven is.
+      if (res.reason === "duplicate") return { ok: true as const, status: "confirmed" as const };
+      return { ok: false as const, reason: res.reason };
+    }
     await sendRegistrationMail(res.id, res.status === "waitlist" ? "waitlist" : "confirmed").catch((e) =>
       console.error("[events] bevestigingsmail mislukt", e),
     );
