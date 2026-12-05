@@ -45,6 +45,7 @@ const PUBLIC_PAGES: PageKey[] = [
   "status",
   "press",
   "fairtech",
+  "rout",
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({

@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { MemberCard } from "@/components/MemberCard";
 import { WalletBadges } from "@/components/WalletBadges";
 import { NavHeader } from "@/components/NavHeader";
 import { HoefjesPad } from "@/components/HoefjesPad";
@@ -129,39 +129,14 @@ export function MijnHoefjes() {
         )}
 
         {isLoggedIn === true && userId && (
-          <section className="rounded-[2rem] border border-primary/30 bg-card p-6 shadow-sm md:p-8">
-            <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-primary">
-                  Mijn klantenkaart
-                </p>
-                <h2 className="font-serif mt-2 text-3xl italic tracking-tight text-[color:var(--ink-forest)]">
-                  {combineName(profile?.first_name, profile?.last_name, profile?.full_name) ??
-                    profile?.email ??
-                    "Welkom!"}
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">{profile?.email}</p>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span className="font-mono text-4xl text-[color:var(--color-terracotta)]">
-                    {hoefjes}
-                  </span>
-                  <span className="text-sm text-muted-foreground">gespaarde Hoefjes</span>
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-2 justify-self-center rounded-2xl border border-border bg-[color:var(--surface-page)] p-4">
-                <QRCodeSVG
-                  value={`fermemaximilien:customer:${userId}`}
-                  size={128}
-                  bgColor="#FAF8F5"
-                  fgColor="#2a1810"
-                  level="M"
-                />
-                <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                  Scan aan de kassa
-                </p>
-              </div>
-            </div>
-          </section>
+          <MemberCard
+            lang={lang}
+            name={combineName(profile?.first_name, profile?.last_name, profile?.full_name) ?? null}
+            email={profile?.email ?? null}
+            hoefjes={hoefjes}
+            memberId={userId}
+            payload={`fermemaximilien:customer:${userId}`}
+          />
         )}
 
         {/* Hoefjespad — organic curving trail */}

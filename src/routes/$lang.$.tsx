@@ -30,6 +30,7 @@ import { TermsPage } from "@/components/views/terms";
 import { CookiesPage } from "@/components/views/cookies";
 import { StatusPage } from "@/components/views/status";
 import { FairTechPage } from "@/components/views/fairtech";
+import { RoutPage } from "@/components/views/rout";
 import { MijnHoefjes, academiesQO } from "@/components/views/pass";
 import { AcademyIndex } from "@/components/views/academy-list";
 import { AcademyQuiz } from "@/components/views/academy-quiz";
@@ -322,6 +323,8 @@ function LocalizedPage() {
         return <StatusPage />;
       case "fairtech":
         return <FairTechPage />;
+      case "rout":
+        return <RoutPage />;
       case "academy":
         return sub ? <AcademyQuiz slug={sub} /> : <AcademyIndex />;
       case "pass":

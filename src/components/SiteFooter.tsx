@@ -157,6 +157,9 @@ export function SiteFooter() {
                 <LocalLink to={pathFor("fairtech", lang)} className={LINK}>
                   {tx({ nl: "Fair & Open Tech", fr: "Fair & Open Tech", en: "Fair & Open Tech" }[lang])}
                 </LocalLink>
+                <LocalLink to={pathFor("rout", lang)} className={LINK}>
+                  ROUT
+                </LocalLink>
               </nav>
             </div>
 

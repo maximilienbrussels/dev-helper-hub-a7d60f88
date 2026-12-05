@@ -1106,3 +1106,9 @@ body.quiz-focus header[data-site-header] {
   color: #6b6b5a;
   letter-spacing: 0.08em;
 }
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.8; }
+  100% { transform: translate3d(12px, 340px, 0); opacity: 0; }
+}
