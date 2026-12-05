@@ -24,7 +24,18 @@ export const diagnoseBrevo = createServerFn({ method: "POST" })
     const claims = (context as unknown as { claims: Record<string, unknown> }).claims ?? {};
     const sessionEmail = typeof claims["email"] === "string" ? (claims["email"] as string).toLowerCase() : "";
     // Trust only the authenticated session identity, never the request body.
-    if (!sessionEmail || !isSuperAdminEmail(sessionEmail) || sessionEmail !== data.email) {
+    const { resolveTeamAccess } = await import("./permission-core.server");
+    const access = await resolveTeamAccess({
+      userId: (context as unknown as { userId: string }).userId,
+      claims: claims as never,
+    });
+    if (
+      !access.allowed ||
+      !access.fullAccess ||
+      !sessionEmail ||
+      !isSuperAdminEmail(sessionEmail) ||
+      sessionEmail !== data.email
+    ) {
       throw new Error("Diagnose is enkel beschikbaar voor de hoofdbeheerder.");
     }
 

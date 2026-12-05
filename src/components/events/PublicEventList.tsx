@@ -153,6 +153,7 @@ function RegisterDialog({ event, lang, onClose }: { event: PublicEvent | null; l
         const j = (await r.json().catch(() => ({}))) as { url?: string; status?: string; error?: string };
         if (j.url) { window.location.assign(j.url); return; }
         if (j.status === "waitlist") setDone("waitlist");
+        else if (j.status === "received") setDone("confirmed");
         else setErr(c[`err_${j.error}`] ?? c.err_generic);
       } else {
         const res = await register({ data: payload });

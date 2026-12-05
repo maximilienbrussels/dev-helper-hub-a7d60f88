@@ -270,8 +270,8 @@ export const Route = createFileRoute("/api/chat")({
 
         // Paginacontext: stil meegeven zodat Maxim weet waar de bezoeker staat.
         const currentRoute =
-          typeof body.currentRoute === "string" && body.currentRoute.startsWith("/")
-            ? body.currentRoute.slice(0, 200)
+          typeof body.currentRoute === "string" && /^\/[a-z0-9\-/_.]{0,120}$/i.test(body.currentRoute)
+            ? body.currentRoute
             : null;
         if (currentRoute) {
           system = `${system}\n- PAGINACONTEXT: de bezoeker bekijkt nu de pagina ${currentRoute}. Stem je antwoord en tips af op dit deel van de site wanneer dat relevant is, maar vermeld het pad zelf nooit letterlijk.`;

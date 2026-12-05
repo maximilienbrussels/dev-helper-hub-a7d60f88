@@ -27,6 +27,9 @@ export const fetchPortalData = createServerFn({ method: "GET" })
     const { resolveTeamAccess } = await import("@/lib/permission-core.server");
     const team = await resolveTeamAccess({ userId, claims: context.claims });
     if (!team.allowed) throw new Error("Geen toegang tot het portaal.");
+    // Boekingen en notities enkel voor wie het recht heeft om aanvragen of de kalender te zien.
+    const BOOKING_PERMS = ["view_today", "view_requests", "manage_requests", "view_calendar", "manage_calendar"];
+    const canSeeBookings = team.fullAccess || team.permissions.some((p) => BOOKING_PERMS.includes(p));
     // Rechtstreeks op Neon: de oude Data API-client schreef/las niet meer.
     const { dbAdmin: supabase } = await import("@/lib/db-admin.server");
 
@@ -57,7 +60,7 @@ export const fetchPortalData = createServerFn({ method: "GET" })
         : "team";
 
     return {
-      bookings: (bookings.data ?? []).map((b) => mapBooking(b, notes.data ?? [])),
+      bookings: (canSeeBookings ? bookings.data ?? [] : []).map((b) => mapBooking(b, notes.data ?? [])),
       services: (services.data ?? []).map((s) => ({
         id: s.id,
         title_fr: s.title_fr,
