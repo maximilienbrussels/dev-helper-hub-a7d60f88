@@ -89,6 +89,19 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     await requirePermission(context, "manage_orders");
 
     if (data.status === "paid") {
+      // Nooit je eigen bestelling handmatig op betaald zetten.
+      const { dbAdmin } = await import("@/lib/db-admin.server");
+      const [{ data: order }, { data: me }] = await Promise.all([
+        dbAdmin.from("orders").select("*").eq("id", data.id).maybeSingle(),
+        dbAdmin.from("profiles").select("email").eq("id", String(context.userId)).maybeSingle(),
+      ]);
+      const o = (order ?? {}) as Record<string, unknown>;
+      const mine = String((me as { email?: string } | null)?.email ?? "").trim().toLowerCase();
+      const orderMail = String(o.customer_email ?? o.email ?? "").trim().toLowerCase();
+      const orderUser = String(o.user_id ?? o.customer_id ?? "");
+      if ((mine && orderMail === mine) || orderUser === String(context.userId)) {
+        throw new Error("Je kan je eigen bestelling niet zelf op betaald zetten.");
+      }
       // "Betaald" zetten start meteen de factuur- en mailpijplijn; die functie
       // zet de bestelling zelf op betaald en werpt nooit.
       const { finalizePaidOrder } = await import("@/lib/order-invoice.server");

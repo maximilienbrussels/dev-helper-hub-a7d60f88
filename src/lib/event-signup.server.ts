@@ -121,7 +121,8 @@ export type RegisterInput = {
 
 export type RegisterResult =
   | { ok: true; id: string; status: RegStatus; cancelToken: string; amountCents: number; event: EventRow }
-  | { ok: false; reason: "not_found" | "closed" | "full" | "past" | "duplicate" };
+  | { ok: false; reason: "not_found" | "closed" | "full" | "past" }
+  | { ok: false; reason: "duplicate"; wouldBe: "confirmed" | "waitlist" | "full" };
 
 export type EventRow = {
   id: string; title_nl: string; title_fr: string; title_en: string; event_date: string;
@@ -155,7 +156,20 @@ export async function registerAtomic(input: RegisterInput): Promise<RegisterResu
         or (status = 'pending' and created_at > now() - make_interval(mins => ${PENDING_MINUTES})))
     limit 1
   `) as unknown[];
-  if (dup.length) return { ok: false, reason: "duplicate" };
+  if (dup.length) {
+    // Geef hetzelfde antwoord als een nieuwe inschrijving zou krijgen, zodat
+    // de uitkomst niet verraadt of dit adres al ingeschreven is.
+    const cap = (await sql`
+      select e.capacity, coalesce((select sum(seats) from event_registrations
+        where event_id = e.id and (status = 'confirmed'
+          or (status = 'pending' and created_at > now() - make_interval(mins => ${PENDING_MINUTES})))), 0)::int as n
+      from events e where e.id = ${input.eventId}::uuid
+    `) as Array<{ capacity: number | null; n: number }>;
+    const c = cap[0];
+    const fits = !c || c.capacity == null || Number(c.n) + input.seats <= Number(c.capacity);
+    const wouldBe: "confirmed" | "waitlist" | "full" = fits ? "confirmed" : input.allowWaitlist ? "waitlist" : "full";
+    return { ok: false, reason: "duplicate", wouldBe };
+  }
 
   const amount = ev.price_cents * input.seats;
   const firstStatus: RegStatus = input.paid ? "pending" : "confirmed";

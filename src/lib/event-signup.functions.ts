@@ -45,7 +45,10 @@ export const registerForEvent = createServerFn({ method: "POST" })
     const res = await registerAtomic({ ...data, paid: false });
     if (!res.ok) {
       // Niet prijsgeven of dit e-mailadres al ingeschreven is.
-      if (res.reason === "duplicate") return { ok: true as const, status: "confirmed" as const };
+      if (res.reason === "duplicate") {
+        if (res.wouldBe === "full") return { ok: false as const, reason: "full" as const };
+        return { ok: true as const, status: res.wouldBe };
+      }
       return { ok: false as const, reason: res.reason };
     }
     await sendRegistrationMail(res.id, res.status === "waitlist" ? "waitlist" : "confirmed").catch((e) =>
