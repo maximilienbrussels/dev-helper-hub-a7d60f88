@@ -53,6 +53,7 @@ export type PageKey =
   | "cookies"
   | "status"
   | "fairtech"
+  | "rout"
   | "register";
 
 export const SLUGS: Record<PageKey, Record<Lang, string>> = {
@@ -95,6 +96,7 @@ export const SLUGS: Record<PageKey, Record<Lang, string>> = {
   cookies: { nl: "cookies", fr: "cookies", en: "cookies" },
   status: { nl: "status", fr: "status", en: "status" },
   fairtech: { nl: "fairtech", fr: "fairtech", en: "fairtech" },
+  rout: { nl: "rout", fr: "rout", en: "rout" },
   register: { nl: "registreren", fr: "inscription", en: "register" },
 };
 
@@ -401,6 +403,23 @@ export function newsBySlug(lang: Lang, slug: string): NewsItem | null {
 type Meta = { title: string; description: string };
 
 export const PAGE_META: Record<PageKey, Record<Lang, Meta>> = {
+  rout: {
+    nl: {
+      title: "ROUT — Belgische digitale identiteit, zo gebruikt Maximilien het",
+      description:
+        "Waarom de stadsboerderij Maximilien kiest voor ROUT: inloggen met één geverifieerde Belgische identiteit, open standaarden (OpenID Connect) en privacy by design.",
+    },
+    fr: {
+      title: "ROUT — identité numérique belge, utilisée par Maximilien",
+      description:
+        "Pourquoi la ferme urbaine Maximilien choisit ROUT : connexion avec une identité belge vérifiée, standards ouverts (OpenID Connect) et respect de la vie privée.",
+    },
+    en: {
+      title: "ROUT — Belgian digital identity, as used by Maximilien",
+      description:
+        "Why urban farm Maximilien chose ROUT: sign in with one verified Belgian identity, open standards (OpenID Connect) and privacy by design.",
+    },
+  },
   fairtech: {
     nl: {
       title: "Fair & Open Tech @ Maximilien — eerlijke technologie in Brussel",

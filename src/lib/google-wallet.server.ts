@@ -289,9 +289,10 @@ export function buildMemberPassObject(input: WalletMemberInput, issuerId: string
       { id: "balance", header: l.balance, body: String(input.hooiBalance) },
       { id: "tier", header: l.tier, body: input.tier || MEMBER_TIER_DEFAULT[input.locale] },
     ],
-    linksModuleData: {
-      uris: [{ uri: WALLET_CONFIG.homepage, description: l.site, id: "website" }],
-    },
+    // Geen website-link op het object: de class toont die al (anders staat hij er twee keer).
+    ...(input.publicProfileUrl
+      ? { linksModuleData: { uris: [{ uri: input.publicProfileUrl, description: l.profile, id: "profile" }] } }
+      : {}),
     locations: [
       { latitude: WALLET_CONFIG.location.latitude, longitude: WALLET_CONFIG.location.longitude },
     ],

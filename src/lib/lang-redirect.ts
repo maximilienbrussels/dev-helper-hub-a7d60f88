@@ -64,6 +64,7 @@ const EXTRA_SLUGS: Record<string, PageKey> = {
   social: "social",
   pass: "pass",
   fairtech: "fairtech",
+  rout: "rout",
 };
 
 /** Zoekt bij welke pagina een taalloze slug hoort (in eender welke taal). */
